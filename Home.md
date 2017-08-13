@@ -12,11 +12,17 @@ Run the command
 
 `Rcpp::sourceCpp('test.cpp')`
 
-where `test.cpp` is the name of the file which contains the ODEs.
+where `test.cpp` is the name of the file which contains the ODEs. This should generate the following function in the workspace
+
+`putFunPtrInXPtr()`
+
+Now call this function as 
+
+`my_fun <- putFunPtrInXPtr()`, where `my_fun` can be any name name, which will be input to the solver.
 
 This can now be run as 
 
-`Rcppcvode_str(0.0, c(1,0,0), "test", 1e-04, c(1e-4,1e-44,1e-4))`
+`Rcppcvode_str(0.0, c(1,0,0), my_fun , 1e-04, c(1e-4,1e-44,1e-4))`
 
 The `test.cpp` is defined as follows
 
