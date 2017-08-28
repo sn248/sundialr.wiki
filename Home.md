@@ -22,7 +22,7 @@ Now call this function as
 
 This can now be run as 
 
-`Rcppcvode_str(0.0, c(1,0,0), my_fun , 1e-04, c(1e-4,1e-44,1e-4))`
+`Rcppcvode_str(0.0, c(1,0,0), my_fun , 1e-04, c(1e-4,1e-4,1e-4))`
 
 The `test.cpp` is defined as follows
 
