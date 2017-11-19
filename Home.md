@@ -2,7 +2,7 @@
 
 To run the inbuilt example of `cvRoberts_dns.c` taken from Sundials, run the following command:
 
-`Rcppcvode(0.0, c(1,0,0), c(0,0,0), 1e-04, c(1e-4,1e-4,1e-4))`
+`cvode(0.0, c(1,0,0), c(0,0,0), 1e-04, c(1e-4,1e-4,1e-4))`
 
 This will take the already set values for Initial Conditions `y`, Initial value of first derivative `ydot`, relative error and absolute error (this has to be a vector with the same length as `y`). Also, the time steps at which the solution will be output and the final time are in built (same as in the original code) and cannot be changed.
 
@@ -22,7 +22,7 @@ Now call this function as
 
 This can now be run as 
 
-`Rcppcvode_str(0.0, c(1,0,0), my_fun , 1e-04, c(1e-4,1e-4,1e-4))`
+`cvode_str(0.0, c(1,0,0), my_fun , 1e-04, c(1e-4,1e-4,1e-4))`
 
 The `test.cpp` is defined as follows
 
