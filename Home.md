@@ -54,8 +54,6 @@ The `test.cpp` is defined as follows
     // [[Rcpp::export]]
     XPtr<funcPtr> putFunPtrInXPtr() {
     
-      // return(XPtr<funcPtr>(new funcPtr(&MassBalances)));
-      // return(XPtr<funcPtr>(new funcPtr(&MassBalances)));
       XPtr<funcPtr> testptr(new funcPtr(&test), true);
       return testptr;
     
