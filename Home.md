@@ -2,7 +2,9 @@
 
 To run the inbuilt example of `cvRoberts_dns.c` taken from Sundials, run the following command:
 
-`cvode(0.0, c(1,0,0), c(0,0,0), 1e-04, c(1e-4,1e-4,1e-4))`
+`cvode(time_t, c(1,0,0), c(0,0,0), 1e-04, c(1e-4,1e-4,1e-4))`
+
+Of course, first `time_t` needs to be defined. Here it is defined as `time_t <- c(0.0, 0.4, seq(from = 10.4, len = 12, by = 10))`
 
 This will take the already set values for Initial Conditions `y`, Initial value of first derivative `ydot`, relative error and absolute error (this has to be a vector with the same length as `y`). Also, the time steps at which the solution will be output and the final time are in built (same as in the original code) and cannot be changed.
 
@@ -22,7 +24,7 @@ Now call this function as
 
 This can now be run as 
 
-`cvode_str(0.0, c(1,0,0), my_fun , 1e-04, c(1e-4,1e-4,1e-4))`
+`cvode_str(time_t, c(1,0,0), my_fun , 1e-04, c(1e-4,1e-4,1e-4))`
 
 The `test.cpp` is defined as follows
 
@@ -53,6 +55,8 @@ The `test.cpp` is defined as follows
     XPtr<funcPtr> putFunPtrInXPtr() {
     
       // return(XPtr<funcPtr>(new funcPtr(&MassBalances)));
-      return(XPtr<funcPtr>(new funcPtr(&MassBalances)));
+      // return(XPtr<funcPtr>(new funcPtr(&MassBalances)));
+      XPtr<funcPtr> testptr(new funcPtr(&test), true);
+      return testptr;
     
     }
