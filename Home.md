@@ -37,7 +37,7 @@ The `test.cpp` is defined as follows
     #include <sundials/sundials_dense.h>   /* definitions DlsMat DENSE_ELEM */
     #include <sundials/sundials_types.h>   /* definition of type realtype */
     
-    static int MassBalances (realtype t, N_Vector y, N_Vector ydot, void *user_data){
+    static int test (realtype t, N_Vector y, N_Vector ydot, void *user_data){
     
     
       NV_Ith_S(ydot,0) = -0.04 * NV_Ith_S(y,0) + 1e04 * NV_Ith_S(y,1) * NV_Ith_S(y,2);
