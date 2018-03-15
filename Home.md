@@ -22,6 +22,8 @@ This can now be run as
 
 `cvode(time_t, c(1,0,0), my_fun , 1e-04, c(1e-4,1e-4,1e-4))`
 
+Here `1e-04` is the relative error, and `c(1e-4,1e-4,1e-4)` is the absolute error. 
+
 The `test.cpp` is defined as follows (note that this file also exports the function `putFunPtrInXPtr()` which generates a function pointer to the `test` function.
 
     #include <Rcpp.h>
