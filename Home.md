@@ -1,14 +1,10 @@
 # Welcome to the Rcppsbmod wiki!
 
-To run the inbuilt example of `cvRoberts_dns.c` taken from Sundials, run the following command:
+To solve a system of ODE using the `cvode` function of this package, perform the following steps
 
-`cvode(time_t, c(1,0,0), c(0,0,0), 1e-04, c(1e-4,1e-4,1e-4))`
+1. Define the time vector at which solution is required, i.e.,  `time_t <- c(0.0, 0.4, seq(from = 10.4, len = 12, by = 10))`
 
-Of course, first `time_t` needs to be defined. Here it is defined as `time_t <- c(0.0, 0.4, seq(from = 10.4, len = 12, by = 10))`
-
-This will take the already set values for Initial Conditions `y`, Initial value of first derivative `ydot`, relative error and absolute error (this has to be a vector with the same length as `y`). Also, the time steps at which the solution will be output and the final time are in built (same as in the original code) and cannot be changed.
-
-To run `cvode` with your own set of reactions, the first step is to define the set of reactions in a `.cpp` file (see an example of how to define the file at the end)
+2. To run `cvode` with your own set of reactions, the second step is to define the set of reactions in a `.cpp` file (see an example of how to define the file at the end)
 
 Run the command
 
@@ -20,13 +16,13 @@ where `test.cpp` is the name of the file which contains the ODEs. This should ge
 
 Now call this function as 
 
-`my_fun <- putFunPtrInXPtr()`, where `my_fun` can be any name name, which will be input to the solver.
+`my_fun <- putFunPtrInXPtr()`, where `my_fun` can be any name name, which will be input to the solver. `my_fun` is an `external pointer` to the function `test`.
 
 This can now be run as 
 
 `cvode(time_t, c(1,0,0), my_fun , 1e-04, c(1e-4,1e-4,1e-4))`
 
-The `test.cpp` is defined as follows
+The `test.cpp` is defined as follows (note that this file also exports the function `putFunPtrInXPtr()` which generates a function pointer to the `test` function.
 
     #include <Rcpp.h>
     using namespace Rcpp;
