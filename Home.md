@@ -1,58 +1,131 @@
-# Welcome to the Rcppsbmod wiki!
+## Introduction
+Ordinary Differential Equations (ODEs) describe the rate of change of dependent variables with respect to a single independent variable and are used in many fields to model behavior of the system. There are many good C libraries available to solve (i.e., integrate systems of ODEs) and [SUNDIALS](https://computation.llnl.gov/projects/sundials/sundials-software) available from the Lawrence Livermore National Laboratory is a one of the most popular and well-respected C library for solving non-stiff and stiff systems of ODEs.
 
-To solve a system of ODE using the `cvode` function of this package, perform the following steps
+_*Currently, this package provides an interface to the CVODE function (serial version) in the library which is used to solve ODEs (or Initial Value Problems). In future, I plan to provide interface for the other solvers in the library also. Right now, this package serves as a test case for providing an interface to the SUNDIALS library for R users.*_ 
 
-1. Define the time vector at which solution is required, i.e.,  `time_t <- c(0.0, 0.4, seq(from = 10.4, len = 12, by = 10))`
+_One of the advantage of using this package is that all the source code of the `SUNDIALS` library is bundled with the package itself, so it does not require the `SUNDIALS` library to be installed on the machine separately (which is sometimes not trivial for Windows)._
 
-2. To run `cvode` with your own set of reactions, the second step is to define the set of reactions in a `.cpp` file (see an example of how to define the file at the end)
+Also, since this package using `Rcpp` to bundle the C code, we can use the notation used in `Rcpp` to describe the system of ODEs. As an example, we try to solve the `cv_Roberts_dns.c` problem, the original code can be found [here](https://github.com/LLNL/sundials/blob/master/examples/cvode/serial/cvRoberts_dns.c).
 
-Run the command
+As described in the link above,  the problem is from chemical kinetics, and consists of the following three rate equations:         
 
-`Rcpp::sourceCpp('test.cpp')`
+$$ 
+\begin{aligned}
+\frac{dy_1}{dt} &= -.04 \times y_1 + 10^4 \times y_2 \times y_3  \\ 
+\frac{dy_2}{dt} &= .04 \times y_1 - 10^4 \times y_2 \times y_3 - 3 \times 10^7  \times y_2^2 \\
+\frac{dy_3}{dt} &= 3 \times 10^7 \times y_2^2 
+\end{aligned}
+$$
 
-where `test.cpp` is the name of the file which contains the ODEs. This should generate the following function in the workspace
 
-`putFunPtrInXPtr()`
+on the interval from time 
 
-Now call this function as 
+$$ t = 0.0 $$ to  
 
-`my_fun <- putFunPtrInXPtr()`, where `my_fun` can be any name name, which will be input to the solver. `my_fun` is an `external pointer` to the function `test`.
+$$ t = 4 \times 10^{10} $$, with initial conditions: 
 
-This can now be run as 
+$$ y_1  = 1.0 , ~y_2 = y_3 = 0 $$ 
 
-`cvode(time_t, c(1,0,0), my_fun , 1e-04, c(1e-4,1e-4,1e-4))`
+**The problem is stiff.**
 
-Here `1e-04` is the relative error, and `c(1e-4,1e-4,1e-4)` is the absolute error. 
+The original example , While integrating the system, also uses the rootfinding feature to find the points at which 
 
-The `test.cpp` is defined as follows (note that this file also exports the function `putFunPtrInXPtr()` which generates a function pointer to the `test` function.
+$$ y_1 = 1 \times 10^{-4} $$
 
-    #include <Rcpp.h>
-    using namespace Rcpp;
-    
-    #include <cvode/cvode.h>               /* prototypes for CVODE fcts., consts. */
-    #include <nvector/nvector_serial.h>    /* serial N_Vector types, fcts., macros */
-    // #include <cvode/cvode_dense.h>         /* prototype for CVDense */
-    // #include <sundials/sundials_dense.h>   /* definitions DlsMat DENSE_ELEM */
-    // #include <sundials/sundials_types.h>   /* definition of type realtype */
-    
-    static int test (realtype t, N_Vector y, N_Vector ydot, void *user_data){
-    
-    
-      NV_Ith_S(ydot,0) = -0.04 * NV_Ith_S(y,0) + 1e04 * NV_Ith_S(y,1) * NV_Ith_S(y,2);
-      NV_Ith_S(ydot,2) = 3e07 * NV_Ith_S(y,1) * NV_Ith_S(y,1);
-      NV_Ith_S(ydot,1) = -NV_Ith_S(ydot,0) - NV_Ith_S(ydot,2);
-    
-    
-      return(0);
-    
-    }
-    
-    typedef int (*funcPtr)(realtype t, N_Vector y, N_Vector ydot, void *user_data);
-    
-    // [[Rcpp::export]]
-    XPtr<funcPtr> putFunPtrInXPtr() {
-    
-      XPtr<funcPtr> testptr(new funcPtr(&test), true);
-      return testptr;
-    
-    }
+or at which 
+
+$$ y_3 = 0.01 $$, 
+
+but currently root-finding is not supported in this version. As, in the original example this package also solves the problem with the BDF method, Newton iteration with the SUNDENSE dense linear solver, however, without a user-supplied Jacobian routine. (unlike the original example). It uses a scalar relative tolerance and a vector absolute
+tolerance (which can be provided as an input). Output is printed in decades from 
+
+$$ t = 0.4 $$ 
+
+to 
+
+$$ t = 4 \times 10^{10} $$.
+
+The system of equations can be expressed using `Rcpp`'s `NumericVector` as follows:
+
+```c++
+#include <Rcpp.h>
+using namespace Rcpp;
+
+// [[Rcpp::export]]
+NumericVector cvRoberts_dns (double t, NumericVector y, NumericVector ydot){
+
+  ydot[0] = -0.04 * y[0] + 1e04 * y[1] * y[2];
+  ydot[2] = 3e07 * y[1] * y[1];
+  ydot[1] = -ydot[0] - ydot[2];
+
+  return ydot;
+
+}
+```
+The above is a re-write of the `cvRoberts_dns` example in the documentation of `CVODE`. The original example can be found the document [here](https://computation.llnl.gov/sites/default/files/public/cv_examples.pdf).
+
+A key step is to generate a pointer to the function defined above. This requires two sub-steps
+
+- defining a type (`typedef`) for the function pointer
+- using function address to return `XPtr` (which is an `Rcpp` version of `ExternalPointer` in `R`)
+
+See the code below, make sure that the name after `&` sign *must match* the name of the function used to calculate `ydot` or rates of change. Although a little convoluted, defining the function using `C++` using `Rcpp` and accessing it using `XPtr` can lead to significant gain in performance, hence this approach is applied over defining the function in `R`.
+
+```c++
+typedef NumericVector (*funcPtr) (double t, NumericVector y, NumericVector ydot);
+
+// [[Rcpp::export]]
+XPtr<funcPtr> putFunPtrInXPtr() {
+
+	XPtr<funcPtr> testptr(new funcPtr1(&cvRoberts_dns), false); // MUST MATCH function name
+	return testptr;
+
+}
+```
+
+Both `c++` code fragments should be combined in the same file. Finally, we need to call the `putFunPtrInXPtr()`
+function from `R`. The entire file to create right hand side of ODE function (which calculates rates of change) is as follows:
+
+```c++
+#include <Rcpp.h>
+using namespace Rcpp;
+
+// Create the function for RHS
+// [[Rcpp::export]]
+NumericVector cvRoberts_dns (double t, NumericVector y, NumericVector ydot){
+
+  ydot[0] = -0.04 * y[0] + 1e04 * y[1] * y[2];
+  ydot[2] = 3e07 * y[1] * y[1];
+  ydot[1] = -ydot[0] - ydot[2];
+
+  return ydot;
+
+}
+
+typedef NumericVector (*funcPtr) (double t, NumericVector y, NumericVector ydot);
+
+// Create pointer to the RHS function
+// [[Rcpp::export]]
+XPtr<funcPtr> putFunPtrInXPtr() {
+
+	XPtr<funcPtr> testptr(new funcPtr1(&cvRoberts_dns), false); // MUST MATCH function name
+	return testptr;
+
+}
+
+// Code to be run in R after loading the library -------------------------------
+
+/*** R
+# create a time vector
+time_t <- c(0.0, 0.4, 4, 40, 4E2, 4E3, 4E4, 4E5, 4E6, 4E7, 4E8, 4E9, 4E10)
+
+# generate the function pointer
+my_fun <- putFunPtrInXPtr()
+
+# call the cvode function with specified relative and absolute tolerances
+# output is a numeric matrix of size `(length(time_t), length(IC))`
+IC <- c(1,0,0) # y1(0) = 1, y2(0) = y3(0) = 0, Initial Conditions
+
+df <- cvode(time_t, IC, my_fun , 1e-04, c(1e-8,1e-14,1e-6))
+*/
+```
