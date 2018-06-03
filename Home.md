@@ -9,13 +9,13 @@ Also, since this package using `Rcpp` to bundle the C code, we can use the notat
 
 As described in the link above,  the problem is from chemical kinetics, and consists of the following three rate equations:         
 
-$$ 
+\begin{equation}
 \begin{aligned}
 \frac{dy_1}{dt} &= -.04 \times y_1 + 10^4 \times y_2 \times y_3  \\ 
 \frac{dy_2}{dt} &= .04 \times y_1 - 10^4 \times y_2 \times y_3 - 3 \times 10^7  \times y_2^2 \\
 \frac{dy_3}{dt} &= 3 \times 10^7 \times y_2^2 
 \end{aligned}
-$$
+\end{equation}
 
 
 on the interval from time 
