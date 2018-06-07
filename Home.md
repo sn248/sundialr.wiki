@@ -79,7 +79,7 @@ typedef NumericVector (*funcPtr) (double t, NumericVector y, NumericVector ydot)
 // [[Rcpp::export]]
 XPtr<funcPtr> putFunPtrInXPtr() {
 
-	XPtr<funcPtr> testptr(new funcPtr1(&cvRoberts_dns), false); // MUST MATCH function name
+	XPtr<funcPtr> testptr(new funcPtr(&cvRoberts_dns), false); // MUST MATCH function name
 	return testptr;
 
 }
