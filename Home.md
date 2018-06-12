@@ -11,24 +11,19 @@ As described in the link above,  the problem is from chemical kinetics, and cons
 
 ***
 
-\\[
-\begin{aligned}
-\frac{dy_1}{dt} &= -.04 \times y_1 + 10^4 \times y_2 \times y_3  \\ 
-\frac{dy_2}{dt} &= .04 \times y_1 - 10^4 \times y_2 \times y_3 - 3 \times 10^7  \times y_2^2 \\
-\frac{dy_3}{dt} &= 3 \times 10^7 \times y_2^2 
-\end{aligned}
-\\]
-
+ `dy1/dt = -.04*y1 + 1.e4*y2*y3`
+ `dy2/dt = .04*y1 - 1.e4*y2*y3 - 3.e7*(y2)^2`
+ `dy3/dt = 3.e7*(y2)^2`
 
 on the interval from time `t = 0.0` to  `t = 4E10`, with initial conditions: 
 
-`y_1  = 1.0 , y_2 = y_3 = 0`
+`y1  = 1.0 , y2 = y3 = 0`
 
 **The problem is stiff.**
 
 The original example , While integrating the system, also uses the rootfinding feature to find the points at which 
 
-`y_1 = 1E10^{-4}` or at which `y_3 = 0.01`, 
+`y1 = 1E-4` or at which `y3 = 0.01`, 
 
 but currently root-finding is not supported in this version. As, in the original example this package also solves the problem with the BDF method, Newton iteration with the SUNDENSE dense linear solver, however, without a user-supplied Jacobian routine. (unlike the original example). It uses a scalar relative tolerance and a vector absolute
 tolerance (which can be provided as an input). Output is printed in decades from `t = 0.4`to `t = 4E10`.
