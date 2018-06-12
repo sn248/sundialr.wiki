@@ -20,11 +20,7 @@ As described in the link above,  the problem is from chemical kinetics, and cons
 \\]
 
 
-on the interval from time 
-
-$$ t = 0.0 $$ to  
-
-$$ t = 4 \times 10^{10} $$, with initial conditions: 
+on the interval from time *t = 0.0* to  **t = 4E10^{10}**, with initial conditions: 
 
 $$ y_1  = 1.0 , ~y_2 = y_3 = 0 $$ 
 
