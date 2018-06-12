@@ -76,9 +76,9 @@ XPtr<funcPtr> putFunPtrInXPtr() {
 ```
 
 Both `C++` code fragments should be combined in the same file. Finally, we need to call the `putFunPtrInXPtr()`
-function from `R`. The entire file to create right hand side of ODE function (which calculates rates of change) is as follows:
+function from `R`. The entire file an `R` script file to create right hand side of ODE function (which calculates rates of change) is as follows:
 
-```c++
+```r
 Rcpp::sourceCpp(code = '
 
 #include <Rcpp.h>
