@@ -12,7 +12,9 @@ As described in the link above,  the problem is from chemical kinetics, and cons
 ***
 
  `dy1/dt = -.04*y1 + 1.e4*y2*y3`
+
  `dy2/dt = .04*y1 - 1.e4*y2*y3 - 3.e7*(y2)^2`
+
  `dy3/dt = 3.e7*(y2)^2`
 
 on the interval from time `t = 0.0` to  `t = 4E10`, with initial conditions: 
