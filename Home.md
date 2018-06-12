@@ -21,6 +21,8 @@ on the interval from time `t = 0.0` to  `t = 4E10`, with initial conditions:
 
 `y1  = 1.0 , y2 = y3 = 0`
 
+***
+
 **The problem is stiff.**
 
 The original example , While integrating the system, also uses the rootfinding feature to find the points at which 
