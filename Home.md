@@ -20,15 +20,15 @@ As described in the link above,  the problem is from chemical kinetics, and cons
 \\]
 
 
-on the interval from time `t = 0.0` to  **t = 4E10^{10}**, with initial conditions: 
+on the interval from time `t = 0.0` to  `t = 4E10^{10}`, with initial conditions: 
 
-**y_1  = 1.0 , y_2 = y_3 = 0** 
+`y_1  = 1.0 , y_2 = y_3 = 0`
 
 **The problem is stiff.**
 
 The original example , While integrating the system, also uses the rootfinding feature to find the points at which 
 
-**y_1 = 1E10^{-4}** or at which ** y_3 = 0.01**, 
+`y_1 = 1E10^{-4}` or at which `y_3 = 0.01`, 
 
 but currently root-finding is not supported in this version. As, in the original example this package also solves the problem with the BDF method, Newton iteration with the SUNDENSE dense linear solver, however, without a user-supplied Jacobian routine. (unlike the original example). It uses a scalar relative tolerance and a vector absolute
 tolerance (which can be provided as an input). Output is printed in decades from **t = 0.4** to ** t = 4E10^{10}**.
@@ -40,7 +40,10 @@ The system of equations can be expressed using `Rcpp`'s `NumericVector` as follo
 using namespace Rcpp;
 
 // [[Rcpp::export]]
-NumericVector cvRoberts_dns (double t, NumericVector y, NumericVector ydot){
+NumericVector cvRoberts_dns (double t, NumericVector y){
+
+  // Initialize ydot filled with zeros
+  NumericVector ydot(y.length());
 
   ydot[0] = -0.04 * y[0] + 1e04 * y[1] * y[2];
   ydot[2] = 3e07 * y[1] * y[1];
@@ -60,28 +63,34 @@ A key step is to generate a pointer to the function defined above. This requires
 See the code below, make sure that the name after `&` sign *must match* the name of the function used to calculate `ydot` or rates of change. Although a little convoluted, defining the function using `C++` using `Rcpp` and accessing it using `XPtr` can lead to significant gain in performance, hence this approach is applied over defining the function in `R`.
 
 ```c++
-typedef NumericVector (*funcPtr) (double t, NumericVector y, NumericVector ydot);
+typedef NumericVector (*funcPtr) (double t, NumericVector y);
 
 // [[Rcpp::export]]
 XPtr<funcPtr> putFunPtrInXPtr() {
 
         // variable after `&` below MUST MATCH function name
-	XPtr<funcPtr> testptr(new funcPtr(&cvRoberts_dns), false); 
-	return testptr;
+	XPtr<funcPtr> rhs_ptr(new funcPtr(&cvRoberts_dns), false); 
+	return rhs_ptr;
 
 }
 ```
 
-Both `c++` code fragments should be combined in the same file. Finally, we need to call the `putFunPtrInXPtr()`
+Both `C++` code fragments should be combined in the same file. Finally, we need to call the `putFunPtrInXPtr()`
 function from `R`. The entire file to create right hand side of ODE function (which calculates rates of change) is as follows:
 
 ```c++
+Rcpp::sourceCpp(code = '
+
 #include <Rcpp.h>
 using namespace Rcpp;
 
-// Create the function for RHS
+typedef NumericVector (*funcPtr) (double t, NumericVector y);
+
 // [[Rcpp::export]]
-NumericVector cvRoberts_dns (double t, NumericVector y, NumericVector ydot){
+NumericVector cv_Roberts_dns (double t, NumericVector y){
+
+  // Initialize ydot filled with zeros
+  NumericVector ydot(y.length());
 
   ydot[0] = -0.04 * y[0] + 1e04 * y[1] * y[2];
   ydot[2] = 3e07 * y[1] * y[1];
@@ -91,31 +100,17 @@ NumericVector cvRoberts_dns (double t, NumericVector y, NumericVector ydot){
 
 }
 
-typedef NumericVector (*funcPtr) (double t, NumericVector y, NumericVector ydot);
-
-// Create pointer to the RHS function
 // [[Rcpp::export]]
 XPtr<funcPtr> putFunPtrInXPtr() {
 
-        // variable after `&` below MUST MATCH function name
-	XPtr<funcPtr> testptr(new funcPtr(&cvRoberts_dns), false);
-	return testptr;
+  XPtr<funcPtr> rhs_ptr(new funcPtr(&cv_Roberts_dns), false);
+  return rhs_ptr;
 
-}
+}')
 
-// Code to be run in R after loading the library -------------------------------
 
-/*** R
-# create a time vector
+# R code to generate time vector, IC and solve the equations
 time_t <- c(0.0, 0.4, 4, 40, 4E2, 4E3, 4E4, 4E5, 4E6, 4E7, 4E8, 4E9, 4E10)
-
-# generate the function pointer
 my_fun <- putFunPtrInXPtr()
-
-# call the cvode function with specified relative and absolute tolerances
-# output is a numeric matrix of size `(length(time_t), length(IC))`
-IC <- c(1,0,0) # y1(0) = 1, y2(0) = y3(0) = 0, Initial Conditions
-
-df <- cvode(time_t, IC, my_fun , 1e-04, c(1e-8,1e-14,1e-6))
-*/
+df <- cvode(time_t, c(1,0,0), my_fun , 1e-04, c(1e-8,1e-14,1e-6))
 ```
