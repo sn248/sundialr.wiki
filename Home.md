@@ -20,7 +20,7 @@ As described in the link above,  the problem is from chemical kinetics, and cons
 \\]
 
 
-on the interval from time *t = 0.0* to  **t = 4E10^{10}**, with initial conditions: 
+on the interval from time `t = 0.0` to  **t = 4E10^{10}**, with initial conditions: 
 
 **y_1  = 1.0 , y_2 = y_3 = 0** 
 
@@ -28,20 +28,10 @@ on the interval from time *t = 0.0* to  **t = 4E10^{10}**, with initial conditio
 
 The original example , While integrating the system, also uses the rootfinding feature to find the points at which 
 
-$$ y_1 = 1 \times 10^{-4} $$
-
-or at which 
-
-$$ y_3 = 0.01 $$, 
+**y_1 = 1E10^{-4}** or at which ** y_3 = 0.01**, 
 
 but currently root-finding is not supported in this version. As, in the original example this package also solves the problem with the BDF method, Newton iteration with the SUNDENSE dense linear solver, however, without a user-supplied Jacobian routine. (unlike the original example). It uses a scalar relative tolerance and a vector absolute
-tolerance (which can be provided as an input). Output is printed in decades from 
-
-$$ t = 0.4 $$ 
-
-to 
-
-$$ t = 4 \times 10^{10} $$.
+tolerance (which can be provided as an input). Output is printed in decades from **t = 0.4** to ** t = 4E10^{10}**.
 
 The system of equations can be expressed using `Rcpp`'s `NumericVector` as follows:
 
