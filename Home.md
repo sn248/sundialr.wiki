@@ -15,14 +15,7 @@ _One of the advantage of using this package is that all the source code of the `
 ## System of ODEs 
 As described in the link above,  the problem is from chemical kinetics, and consists of the following three rate equations:         
 
-$$ 
-\begin{aligned}
-\frac{dy_1}{dt} &= -.04 \times y_1 + 10^4 \times y_2 \times y_3  \\ 
-\frac{dy_2}{dt} &= .04 \times y_1 - 10^4 \times y_2 \times y_3 - 3 \times 10^7  \times y_2^2 \\
-\frac{dy_3}{dt} &= 3 \times 10^7 \times y_2^2 
-\end{aligned}
-$$
-
+![ODE system](https://github.com/sn248/sundialr-images/blob/master/ODE_system.png)
 
 with time interval from  `t = 0.0` to `t = 4 * 10^{10}` and initial conditions: y<sub>1</sub>  = 1.0 , y<sub>2</sub> = y<sub>3</sub> = 0 
 
