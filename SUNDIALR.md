@@ -165,38 +165,20 @@ and fourth column are the values of `y1`, `y2` and `y3` respectively.
 ## System of ODEs for Parameter Sensitivities
 Sensitivity with respect to the parameters of the ODE system can be calculated
 using `CVODES` function. This package implements Forward Sensitivity Analysis
-from `CVODES` function (see the example `cvRoberts_FSA_dns.c` from the link [here](https://github.com/LLNL/sundials/blob/master/examples/cvodes/serial/cvsRoberts_FSA_dns.c)). Briefly, given the ODE system as described below
+from `CVODES` function (see the example `cvRoberts_FSA_dns.c` from the link [here](https://github.com/LLNL/sundials/blob/master/examples/cvodes/serial/cvsRoberts_FSA_dns.c)). Briefly, given the ODE system as described below (same ODE system as above).
 
-$$ 
-\begin{aligned}
-\frac{dy_1}{dt} &= -p_1y_1 + p_2y_2y_3  \\ 
-\frac{dy_2}{dt} &= p_1y_1 - p_2y_2y_3 - p_3y_2^2 \\
-\frac{dy_3}{dt} &= p_3y_2^2 
-\end{aligned}
-$$
-with the same initial conditions as above (i.e., $y_1 = 0, y_2 = y_3 = 0$) and 
-$p_1 = 0.04, \quad p_2 = 10^4, \quad p_3 = 3\times10^7$. The system of Sensitivity equations
+![ODE system](https://github.com/sn248/sundialr-images/blob/master/ODE_system.png)
+
+with the same initial conditions as above (i.e., y<sub>1</sub> = 0, y<sub>2</sub> = y<sub>3</sub> = 0) and 
+p<sub>1</sub> = 0.04, p<sub>2</sub> = 10^4, p<sub>3</sub> = 3 * 10^7. The system of Sensitivity equations
 (taken from `cvs_guide.pdf`) that is solved can be given by
-$$
-\begin{aligned}
-\frac{ds}{dt} = 
-\left[\begin{array}
-{ccc}
--p_1 & p_2y_3 & p_2y_2 \\
-p_1 & -p_2y_3-2p_3y_2 & -p_2y_2 \\
-0 & 2p_3y_2 & 0
-\end{array}\right]s_i + \frac{\partial f}{\partial p_i}, 
-\quad s_i(t_0) = 
-\left[\begin{array}  {c} 0 \\ 0 \\ 0 \end{array}\right], \quad i = 1, 2, 3 
-\end{aligned}
-$$
+
+![Sens Equations](https://github.com/sn248/sundialr-images/blob/master/Sens_equations.png)
+
 where
-$$
-\frac{\partial f}{\partial p_1} = \left[\begin{array}  {c} -y_1 \\ y_1 \\ 0 \end{array}\right],
-\quad \frac{\partial f}{\partial p_2} = \left[\begin{array}  {c} y_2y_3 \\ -y_2y_3 \\ 0 \end{array}\right],
-\quad
-\frac{\partial f}{\partial p_3} = \left[\begin{array}  {c} 0 \\ -y_2^2 \\ y_2^2 \end{array}\right]
-$$
+
+![Sens Equations1](https://github.com/sn248/sundialr-images/blob/master/Sens_equations1.png)
+
 In the original `CVODES` interface from `SUNDIALS`, the sensitivity equations
 can either be provided by the user or can be calculated using numerical interpolation
 by the solver. Here, I have only included the numerical interpolation version and
@@ -224,7 +206,7 @@ to be used (`STG` for `STAGGERED` or `SIM` for `SIMULATENOUS`) and flag for erro
 (either `T` or `F`).
 
 The output of `cvodes` is a matrix with number of rows equal to the length of
-the time vector (`time_vec`) and the number of columns being equal to length of (`y` $\times$ `p` + 1). The first columns is for time. Currently, the sensitiviy of every enitity is calculated with respect to every parameter in model. For example, for the current model with `3` entities (ODEs) and `3` parameters, a total of `9` sensitivities are calculated at each
+the time vector (`time_vec`) and the number of columns being equal to length of (`y * p + 1`). The first columns is for time. Currently, the sensitiviy of every enitity is calculated with respect to every parameter in model. For example, for the current model with `3` entities (ODEs) and `3` parameters, a total of `9` sensitivities are calculated at each
 output time, i.e. `y1` w.r.t `p1`, `p2`, `p3`, `y2` w.r.t. `p1`, `p2`, `p3` and so on.
 The first 3 (`length(y)`) columns give sensitivity w.r.t the first parameter, the next
 3 (`length(y)`) columns give sensitivity w.r.t the second parameter and so on.
