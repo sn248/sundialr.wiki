@@ -24,7 +24,7 @@ $$
 $$
 
 
-with time interval from  $t = 0.0$ to $t = 4 \times 10^{10}$ and initial conditions: 
+with time interval from  $`t = 0.0`$ to $`t = 4 \times 10^{10}`$ and initial conditions: 
 $$ y_1  = 1.0 , ~y_2 = y_3 = 0 $$ 
 
 **The problem is stiff.**
