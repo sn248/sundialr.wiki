@@ -24,18 +24,14 @@ $$
 $$
 
 
-with time interval from  $`t = 0.0`$ to $`t = 4 \times 10^{10}`$ and initial conditions: 
-$$ y_1  = 1.0 , ~y_2 = y_3 = 0 $$ 
+with time interval from  `t = 0.0` to `t = 4 * 10^{10}` and initial conditions: y<sub>1</sub>  = 1.0 , y<sub>2</sub> = y<sub>3</sub> = 0 
 
 **The problem is stiff.**
 
 The original example , While integrating the system, also uses the rootfinding feature to find the points at which 
+y<sub>1</sub> = 1 * 10^{-4} or at which y<sub>3</sub> = 0.01, but currently root-finding is not supported in this version. 
 
-$$ y_1 = 1 \times 10^{-4} $$
-or at which 
-$$ y_3 = 0.01 $$
-but currently root-finding is not supported in this version. As in the original example, this package also solves the problem with the `BDF` method, Newton iteration with the `SUNDENSE` dense linear solver, however, without a user-supplied Jacobian routine (unlike the original example). The future versions may include an ability to provide Jacobian calculated analytically or via automatic differentiation. `CVODE` uses a scalar relative tolerance and a vector absolute tolerance (which can be provided as an input). Output is printed in decades from $t = 0.4$ to $t = 4 \times 10^{10}$ in this example.
-
+As in the original example, this package also solves the problem with the `BDF` method, Newton iteration with the `SUNDENSE` dense linear solver, however, without a user-supplied Jacobian routine (unlike the original example). The future versions may include an ability to provide Jacobian calculated analytically or via automatic differentiation. `CVODE` uses a scalar relative tolerance and a vector absolute tolerance (which can be provided as an input). Output is printed in decades from `t = 0.4` to `t = 4 * 10^{10}` in this example.
 
 ## Writing the Differential Equations
 
